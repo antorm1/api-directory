@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Hub — Discover Public APIs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --surface: #12121a;
+            --surface-2: #1a1a25;
+            --surface-3: #222230;
+            --border: #2a2a3a;
+            --text: #e4e4f0;
+            --text-dim: #8888a0;
+            --accent: #7c5cfc;
+            --accent-light: #a78bfa;
+            --green: #34d399;
+            --orange: #fb923c;
+            --pink: #f472b6;
+            --blue: #60a5fa;
+            --cyan: #22d3ee;
+            --radius: 10px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+        /* Header */
+        .header {
+            background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 1.5rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+        }
+
+        .header-inner {
+            max-width: 1300px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo { display: flex; align-items: center; gap: 0.6rem; }
+        .logo-icon {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, var(--accent), var(--cyan));
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; font-weight: 800; color: white;
+        }
+        .logo-text { font-size: 1.3rem; font-weight: 800; }
+        .logo-text span { color: var(--accent-light); }
+
+        .search-wrap {
+            flex: 1; max-width: 450px; min-width: 200px; position: relative;
+        }
+        .search-wrap input {
+            width: 100%; padding: 0.65rem 1rem 0.65rem 2.5rem;
+            background: var(--surface-2); border: 1px solid var(--border);
+            border-radius: 8px; color: var(--text); font-size: 0.875rem;
+            outline: none; transition: border-color 0.2s;
+        }
+        .search-wrap input:focus { border-color: var(--accent); }
+        .search-wrap::before { content: "🔍"; position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 0.85rem; }
+
+        .header-stats {
+            display: flex; gap: 1.5rem; font-size: 0.8rem; color: var(--text-dim);
+        }
+        .header-stats strong { color: var(--text); }
+
+        /* Hero */
+        .hero {
+            max-width: 1300px; margin: 0 auto; padding: 2rem 2rem 1rem; text-align: center;
+        }
+        .hero h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 0.5rem; }
+        .hero h1 span {
+            background: linear-gradient(135deg, var(--accent-light), var(--cyan));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .hero p { color: var(--text-dim); font-size: 0.95rem; max-width: 500px; margin: 0 auto; }
+
+        /* Stats bar */
+        .stats-bar {
+            max-width: 1300px; margin: 1.5rem auto 0; padding: 0 2rem;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.75rem;
+        }
+        .stat-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 0.75rem 1rem; text-align: center;
+        }
+        .stat-card .num { font-size: 1.4rem; font-weight: 800; color: var(--accent-light); }
+        .stat-card .label { font-size: 0.7rem; color: var(--text-dim); margin-top: 0.15rem; text-transform: uppercase; letter-spacing: 0.04em; }
+
+        /* Main */
+        .main {
+            max-width: 1300px; margin: 1.5rem auto 0; padding: 0 2rem 2rem;
+            display: grid; grid-template-columns: 220px 1fr; gap: 1.5rem;
+        }
+
+        /* Sidebar */
+        .sidebar { position: sticky; top: 100px; height: fit-content; }
+
+        .sidebar-section { margin-bottom: 1.25rem; }
+        .sidebar-title {
+            font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em;
+            color: var(--text-dim); margin-bottom: 0.5rem; padding: 0 0.5rem;
+        }
+
+        .cat-btn {
+            display: flex; align-items: center; justify-content: space-between;
+            width: 100%; padding: 0.45rem 0.5rem;
+            background: none; border: none; color: var(--text-dim);
+            font-size: 0.825rem; border-radius: 6px; cursor: pointer;
+            text-align: left; transition: all 0.15s;
+        }
+        .cat-btn:hover { background: var(--surface-2); color: var(--text); }
+        .cat-btn.active { background: var(--accent); color: white; font-weight: 600; }
+        .cat-btn .count {
+            font-size: 0.7rem; padding: 0.1rem 0.4rem; border-radius: 10px;
+            background: var(--surface-3); color: var(--text-dim);
+        }
+        .cat-btn.active .count { background: rgba(255,255,255,0.2); color: white; }
+
+        .filter-btn {
+            display: flex; align-items: center; gap: 0.4rem;
+            width: 100%; padding: 0.4rem 0.5rem;
+            background: none; border: none; color: var(--text-dim);
+            font-size: 0.8rem; border-radius: 5px; cursor: pointer;
+            text-align: left; transition: all 0.15s;
+        }
+        .filter-btn:hover { background: var(--surface-2); color: var(--text); }
+        .filter-btn.active { background: var(--surface-3); color: var(--text); font-weight: 500; }
+        .filter-btn .dot { width: 6px; height: 6px; border-radius: 50%; }
+
+        /* Content */
+        .content { min-width: 0; }
+
+        .content-header {
+            display: flex; align-items: center; justify-content: space-between;
+            flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;
+        }
+        .content-header h2 { font-size: 1rem; font-weight: 600; }
+        .results-count { font-size: 0.78rem; color: var(--text-dim); background: var(--surface); padding: 0.25rem 0.65rem; border-radius: 16px; }
+
+        .toolbar {
+            display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+        }
+
+        .sort-select, .view-select {
+            padding: 0.45rem 0.65rem;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 6px; color: var(--text); font-size: 0.78rem;
+            outline: none; cursor: pointer;
+        }
+        .sort-select option, .view-select option { background: var(--surface); }
+
+        /* API Grid */
+        .api-grid { display: grid; gap: 0.6rem; }
+
+        .api-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1rem 1.15rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .api-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(124, 92, 252, 0.1);
+        }
+
+        .api-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 0.4rem; }
+
+        .api-name {
+            font-size: 0.95rem; font-weight: 700; color: var(--text);
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .api-name .cat-badge {
+            font-size: 0.62rem; padding: 0.15rem 0.45rem;
+            border-radius: 4px; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 0.03em;
+            background: rgba(124, 92, 252, 0.15); color: var(--accent-light);
+        }
+
+        .popularity { display: flex; gap: 1px; }
+        .popularity .star { color: var(--surface-3); font-size: 0.75rem; }
+        .popularity .star.filled { color: var(--orange); }
+
+        .api-desc {
+            font-size: 0.8rem; color: var(--text-dim); line-height: 1.45;
+            margin-bottom: 0.5rem;
+            display: -webkit-box; -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical; overflow: hidden;
+        }
+
+        .api-footer {
+            display: flex; align-items: center; justify-content: space-between;
+            flex-wrap: wrap; gap: 0.4rem;
+        }
+
+        .api-meta { display: flex; gap: 0.75rem; flex-wrap: wrap; font-size: 0.72rem; color: var(--text-dim); }
+        .api-meta span { display: flex; align-items: center; gap: 0.2rem; }
+
+        .api-tags { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+        .tag {
+            font-size: 0.65rem; padding: 0.15rem 0.4rem;
+            background: var(--surface-2); color: var(--text-dim);
+            border-radius: 4px; transition: all 0.15s;
+        }
+        .tag:hover { background: var(--accent); color: white; }
+
+        .price-badge {
+            font-size: 0.65rem; padding: 0.15rem 0.45rem;
+            border-radius: 4px; font-weight: 600;
+        }
+        .price-free { background: rgba(52, 211, 153, 0.15); color: var(--green); }
+        .price-freemium { background: rgba(251, 146, 60, 0.15); color: var(--orange); }
+        .price-paid { background: rgba(244, 114, 182, 0.15); color: var(--pink); }
+
+        /* Detail Modal */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(6px);
+            z-index: 200; display: none;
+            align-items: center; justify-content: center; padding: 1rem;
+        }
+        .modal-overlay.open { display: flex; }
+
+        .modal {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            max-width: 650px; width: 100%;
+            max-height: 85vh; overflow-y: auto;
+            padding: 1.5rem;
+        }
+        .modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+        .modal-title { font-size: 1.25rem; font-weight: 800; }
+        .modal-close {
+            background: var(--surface-3); border: none; color: var(--text);
+            width: 32px; height: 32px; border-radius: 8px;
+            cursor: pointer; font-size: 1rem;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .modal-cat { font-size: 0.72rem; color: var(--accent-light); font-weight: 600; text-transform: uppercase; margin-bottom: 0.75rem; }
+
+        .modal-desc { font-size: 0.9rem; line-height: 1.6; color: var(--text); margin-bottom: 1.25rem; }
+
+        .modal-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;
+            margin-bottom: 1.25rem;
+        }
+        .modal-field { padding: 0.5rem 0.65rem; background: var(--surface-2); border-radius: 8px; }
+        .modal-field .label { font-size: 0.65rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.15rem; }
+        .modal-field .value { font-size: 0.82rem; color: var(--text); font-weight: 500; word-break: break-all; }
+
+        .modal-tags { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+
+        .modal-actions { display: flex; gap: 0.75rem; }
+
+        /* Load more */
+        .load-more { text-align: center; padding: 1.5rem; }
+
+        /* Empty */
+        .empty-state { text-align: center; padding: 4rem 2rem; color: var(--text-dim); }
+        .empty-state .emoji { font-size: 3rem; margin-bottom: 0.75rem; }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 1.5rem; right: 1.5rem;
+            background: var(--accent); color: white;
+            padding: 0.75rem 1.25rem; border-radius: 10px;
+            font-size: 0.85rem; font-weight: 500;
+            transform: translateY(100px); opacity: 0;
+            transition: all 0.3s; z-index: 300;
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+
+        /* Footer */
+        .footer {
+            text-align: center; padding: 2rem;
+            color: var(--text-dim); font-size: 0.78rem;
+            border-top: 1px solid var(--border);
+        }
+        .footer a { color: var(--accent-light); text-decoration: none; }
+
+        /* Loading */
+        .loading { text-align: center; padding: 3rem; }
+        .spinner {
+            width: 36px; height: 36px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 0.75rem;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main { grid-template-columns: 1fr; padding: 0 1rem; }
+            .sidebar { position: static; display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 0.5rem; }
+            .sidebar-section { display: flex; gap: 0.4rem; }
+            .sidebar-title { display: none; }
+            .cat-btn { white-space: nowrap; width: auto; }
+            .hero { padding: 1.5rem 1rem 0.5rem; }
+            .hero h1 { font-size: 1.3rem; }
+            .modal-grid { grid-template-columns: 1fr; }
+            .stats-bar { padding: 0 1rem; }
+            .content-header { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo">
+                <div class="logo-icon">⚡</div>
+                <div class="logo-text">API<span>Hub</span></div>
+            </div>
+            <div class="search-wrap">
+                <input type="text" id="searchInput" placeholder="Search APIs, tags, categories...">
+            </div>
+            <div class="header-stats" id="headerStats">
+                <span><strong id="statTotal">—</strong> APIs</span>
+                <span><strong id="statCats">—</strong> categories</span>
+                <span><strong id="statFree">—</strong> free</span>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1>Discover <span>Public APIs</span></h1>
+        <p>Browse, search, and compare hundreds of free and freemium APIs for your next project</p>
+    </section>
+
+    <div class="stats-bar" id="statsBar">
+        <div class="stat-card"><div class="num" id="sTotal">—</div><div class="label">Total APIs</div></div>
+        <div class="stat-card"><div class="num" id="sFree">—</div><div class="label">Free</div></div>
+        <div class="stat-card"><div class="num" id="sCors">—</div><div class="label">CORS Enabled</div></div>
+        <div class="stat-card"><div class="num" id="sNoAuth">—</div><div class="label">No Auth Needed</div></div>
+    </div>
+
+    <main class="main">
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-title">Categories</div>
+                <div id="categories"></div>
+            </div>
+            <div class="sidebar-section">
+                <div class="sidebar-title">Filters</div>
+                <button class="filter-btn active" data-filter="all"><div class="dot" style="background:var(--accent)"></div> All APIs</button>
+                <button class="filter-btn" data-filter="free"><div class="dot" style="background:var(--green)"></div> Free Only</button>
+                <button class="filter-btn" data-filter="noauth"><div class="dot" style="background:var(--blue)"></div> No Auth</button>
+                <button class="filter-btn" data-filter="cors"><div class="dot" style="background:var(--cyan)"></div> CORS Enabled</button>
+            </div>
+        </aside>
+
+        <section class="content">
+            <div class="content-header">
+                <div>
+                    <h2 id="sectionTitle">All APIs</h2>
+                </div>
+                <div class="toolbar">
+                    <span class="results-count" id="resultsCount">Loading...</span>
+                    <select class="sort-select" id="sortSelect">
+                        <option value="name">Sort: Name</option>
+                        <option value="popularity">Popularity</option>
+                        <option value="category">Category</option>
+                    </select>
+                </div>
+            </div>
+            <div id="apiContainer">
+                <div class="loading"><div class="spinner"></div><p>Loading API catalog...</p></div>
+            </div>
+            <div class="load-more" id="loadMore" style="display:none">
+                <button class="btn btn-accent" id="loadMoreBtn">Load More ↓</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <div><div class="modal-title" id="modalTitle"></div></div>
+                <button class="modal-close" id="modalClose">✕</button>
+            </div>
+            <div class="modal-cat" id="modalCat"></div>
+            <div class="popularity" id="modalPop" style="margin-bottom:0.75rem"></div>
+            <p class="modal-desc" id="modalDesc"></p>
+            <div class="modal-grid" id="modalGrid"></div>
+            <div class="modal-tags" id="modalTags"></div>
+            <div class="modal-actions">
+                <a href="#" target="_blank" id="modalDocs" class="btn btn-accent">📖 Documentation →</a>
+                <button class="btn" id="modalTry">🔗 Try Endpoint</button>
+                <button class="btn" id="modalCopy">📋 Copy URL</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <footer class="footer">
+        <p>Built by <a href="https://github.com/antorm1" target="_blank">Antorm</a> · 
+           Catalog of public APIs · 
+           <a href="https://github.com/antorm1/api-directory" target="_blank">Source</a>
+        </p>
+    </footer>
+
+    <script>
+        const API_URL = "http://localhost:8000/api";
+        let currentCategory = "";
+        let currentFilter = "all";
+        let currentSearch = "";
+        let currentSort = "name";
+        let currentPage = 1;
+        const PER_PAGE = 30;
+        let allApis = [];
+
+        function priceClass(price) {
+            const p = price.toLowerCase();
+            if (p.includes("free") && !p.includes("+") && !p.includes("paid")) return "price-free";
+            if (p.includes("free")) return "price-freemium";
+            return "price-paid";
+        }
+
+        function priceLabel(price) {
+            const p = price.toLowerCase();
+            if (p === "free") return "Free";
+            if (p.includes("free") && !p.includes("paid")) return "Free";
+            if (p.includes("free")) return "Freemium";
+            return "Paid";
+        }
+
+        function starsHTML(pop) {
+            let html = "";
+            for (let i = 1; i <= 5; i++) html += `<span class="star ${i <= pop ? 'filled' : ''}">★</span>`;
+            return html;
+        }
+
+        function renderApis(apis) {
+            const container = document.getElementById("apiContainer");
+            const countEl = document.getElementById("resultsCount");
+
+            if (!apis.length) {
+                container.innerHTML = `<div class="empty-state"><div class="emoji">🔭</div><h3>No APIs found</h3><p>Try a different search or category</p></div>`;
+                countEl.textContent = "0 APIs";
+                return;
+            }
+
+            countEl.textContent = `${apis.length} APIs`;
+
+            container.innerHTML = `<div class="api-grid">` +
+                apis.map(a => `
+                    <div class="api-card" onclick='openModal(${JSON.stringify(a).replace(/'/g, "&#39;")})'>
+                        <div class="api-card-header">
+                            <div>
+                                <div class="api-name">${a.name} <span class="cat-badge">${a.category}</span></div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:0.75rem">
+                                <div class="popularity">${starsHTML(a.popularity)}</div>
+                                <span class="price-badge ${priceClass(a.price)}">${priceLabel(a.price)}</span>
+                            </div>
+                        </div>
+                        <p class="api-desc">${a.description}</p>
+                        <div class="api-footer">
+                            <div class="api-tags">${(a.tags || []).slice(0, 4).map(t => `<span class="tag">${t}</span>`).join("")}</div>
+                            <div class="api-meta">
+                                <span>🔐 ${a.auth}</span>
+                                ${a.cors ? '<span>✅ CORS</span>' : '<span>❌ No CORS</span>'}
+                            </div>
+                        </div>
+                    </div>
+                `).join("") + `</div>`;
+        }
+
+        async function fetchApis(append = false) {
+            if (!append) {
+                currentPage = 1;
+                document.getElementById("apiContainer").innerHTML = `<div class="loading"><div class="spinner"></div><p>Loading...</p></div>`;
+            }
+
+            const params = new URLSearchParams();
+            if (currentCategory) params.set("category", currentCategory);
+            if (currentSearch) params.set("search", currentSearch);
+            params.set("sort", currentSort);
+            params.set("page", currentPage);
+            params.set("per_page", PER_PAGE);
+
+            if (currentFilter === "free") params.set("price", "free");
+            if (currentFilter === "noauth") params.set("auth", "none");
+            if (currentFilter === "cors") params.set("cors", "true");
+
+            try {
+                const resp = await fetch(`${API_URL}/apis?${params}`);
+                const data = await resp.json();
+                if (append) allApis = [...allApis, ...data.apis];
+                else allApis = data.apis;
+
+                renderApis(allApis);
+                document.getElementById("loadMore").style.display = data.has_more ? "block" : "none";
+            } catch {
+                // Fallback: load from local catalog file directly
+                try {
+                    const resp2 = await fetch("../catalog/apis.json");
+                    const data2 = await resp2.json();
+                    let apis = data2.apis;
+                    if (currentCategory) apis = apis.filter(a => a.category === currentCategory);
+                    if (currentSearch) {
+                        const s = currentSearch.toLowerCase();
+                        apis = apis.filter(a => s in a.name.toLowerCase() || s in a.description.toLowerCase() || a.tags.some(t => s in t.toLowerCase()));
+                    }
+                    if (currentFilter === "free") apis = apis.filter(a => a.price.toLowerCase() === "free");
+                    if (currentFilter === "noauth") apis = apis.filter(a => a.auth === "None");
+                    if (currentFilter === "cors") apis = apis.filter(a => a.cors);
+                    if (currentSort === "popularity") apis.sort((a,b) => b.popularity - a.popularity);
+                    else if (currentSort === "category") apis.sort((a,b) => a.category.localeCompare(b.category));
+                    else apis.sort((a,b) => a.name.localeCompare(b.name));
+
+                    const start = (currentPage - 1) * PER_PAGE;
+                    const paginated = apis.slice(start, start + PER_PAGE);
+                    allApis = append ? [...allApis, ...paginated] : paginated;
+
+                    renderApis(allApis);
+                    document.getElementById("loadMore").style.display = (start + PER_PAGE < apis.length) ? "block" : "none";
+                    document.getElementById("resultsCount").textContent = `${apis.length} APIs`;
+                    document.getElementById("statTotal").textContent = data2.apis.length;
+                    document.getElementById("sTotal").textContent = data2.apis.length;
+                } catch {
+                    document.getElementById("apiContainer").innerHTML = `<div class="empty-state"><div class="emoji">⚠️</div><h3>Could not load APIs</h3><p>Start backend: <code>cd backend && python main.py</code></p></div>`;
+                }
+            }
+        }
+
+        async function fetchStats() {
+            try {
+                const resp = await fetch(`${API_URL}/stats`);
+                const data = await resp.json();
+                document.getElementById("statTotal").textContent = data.total_apis;
+                document.getElementById("statCats").textContent = data.categories;
+                document.getElementById("statFree").textContent = data.price_breakdown.free;
+                document.getElementById("sTotal").textContent = data.total_apis;
+                document.getElementById("sFree").textContent = data.price_breakdown.free;
+                document.getElementById("sCors").textContent = data.cors_support;
+                document.getElementById("sNoAuth").textContent = data.auth_breakdown["No Auth"] || 0;
+            } catch {}
+        }
+
+        async function loadCategories() {
+            try {
+                const resp = await fetch(`${API_URL}/categories`);
+                const data = await resp.json();
+                renderCategories(data.categories);
+            } catch {
+                // Fallback
+                try {
+                    const resp2 = await fetch("../catalog/apis.json");
+                    const data2 = await resp2.json();
+                    const cats = {};
+                    data2.apis.forEach(a => cats[a.category] = (cats[a.category] || 0) + 1);
+                    renderCategories(Object.entries(cats).map(([name, count]) => ({name, count})).sort((a,b) => b.count - a.count));
+                } catch {}
+            }
+        }
+
+        function renderCategories(cats) {
+            const el = document.getElementById("categories");
+            el.innerHTML = `<button class="cat-btn active" data-cat="">All <span class="count">${cats.reduce((s,c) => s + c.count, 0)}</span></button>` +
+                cats.map(c => `<button class="cat-btn" data-cat="${c.name}">${c.name} <span class="count">${c.count}</span></button>`).join("");
+
+            el.querySelectorAll(".cat-btn").forEach(btn => {
+                btn.onclick = () => {
+                    el.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+                    btn.classList.add("active");
+                    currentCategory = btn.dataset.cat;
+                    document.getElementById("sectionTitle").textContent = currentCategory || "All APIs";
+                    fetchApis();
+                };
+            });
+        }
+
+        // Filter buttons
+        document.querySelectorAll(".filter-btn").forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentFilter = btn.dataset.filter;
+                fetchApis();
+            };
+        });
+
+        document.getElementById("sortSelect").onchange = (e) => { currentSort = e.target.value; fetchApis(); };
+
+        let searchTimeout;
+        document.getElementById("searchInput").oninput = (e) => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => { currentSearch = e.target.value.trim(); fetchApis(); }, 350);
+        };
+
+        document.getElementById("loadMoreBtn").onclick = () => { currentPage++; fetchApis(true); };
+
+        // Modal
+        function openModal(api) {
+            document.getElementById("modalTitle").textContent = api.name;
+            document.getElementById("modalCat").textContent = api.category;
+            document.getElementById("modalPop").innerHTML = starsHTML(api.popularity);
+            document.getElementById("modalDesc").textContent = api.description;
+            document.getElementById("modalDocs").href = api.docs_url;
+
+            document.getElementById("modalGrid").innerHTML = `
+                <div class="modal-field"><div class="label">Base URL</div><div class="value">${api.base_url}</div></div>
+                <div class="modal-field"><div class="label">Auth</div><div class="value">${api.auth}</div></div>
+                <div class="modal-field"><div class="label">Price</div><div class="value">${api.price}</div></div>
+                <div class="modal-field"><div class="label">Rate Limit</div><div class="value">${api.rate_limit}</div></div>
+                <div class="modal-field"><div class="label">Example Endpoint</div><div class="value">${api.endpoint_example}</div></div>
+                <div class="modal-field"><div class="label">Format</div><div class="value">${api.response_format}</div></div>
+            `;
+
+            document.getElementById("modalTags").innerHTML = (api.tags || []).map(t => `<span class="tag">${t}</span>`).join("");
+
+            document.getElementById("modalCopy").onclick = () => {
+                navigator.clipboard?.writeText(api.base_url + api.endpoint_example);
+                showToast("URL copied! 📋");
+            };
+
+            document.getElementById("modalTry").onclick = () => {
+                window.open(api.docs_url, "_blank");
+            };
+
+            document.getElementById("modalOverlay").classList.add("open");
+        }
+
+        document.getElementById("modalClose").onclick = () => document.getElementById("modalOverlay").classList.remove("open");
+        document.getElementById("modalOverlay").onclick = (e) => { if (e.target === e.currentTarget) e.currentTarget.classList.remove("open"); };
+
+        function showToast(msg) {
+            const t = document.getElementById("toast");
+            t.textContent = msg;
+            t.classList.add("show");
+            setTimeout(() => t.classList.remove("show"), 2500);
+        }
+
+        // Init
+        fetchStats();
+        loadCategories();
+        fetchApis();
+    </script>
+</body>
+</html>
