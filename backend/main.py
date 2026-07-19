@@ -1,16 +1,13 @@
-"""API Directory Backend — Serves the catalog of public APIs with search and filters."""
+"""API Directory Backend - Serves the catalog of public APIs with search and filters."""
 
 import json
-import httpx
+import random
+from datetime import datetime
 from pathlib import Path
+
 from fastapi import FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
-from typing import Optional
-from datetime import datetime
-import asyncio
-import random
 
 app = FastAPI(
     title="Public API Directory",
@@ -28,6 +25,7 @@ app.add_middleware(
 # Load catalog
 CATALOG_PATH = Path(__file__).parent.parent / "catalog" / "apis.json"
 
+
 def load_catalog() -> list[dict]:
     with open(CATALOG_PATH) as f:
         return json.load(f)["apis"]
@@ -41,7 +39,9 @@ async def get_apis(
     search: str = Query("", description="Search in name, description, tags"),
     cors: str = Query("", description="Filter: true/false for CORS support"),
     min_popularity: int = Query(0, ge=0, le=5, description="Minimum popularity (1-5)"),
-    sort: str = Query("name", regex="^(name|popularity|category|price)$", description="Sort field"),
+    sort: str = Query(
+        "name", pattern="^(name|popularity|category|price)$", description="Sort field"
+    ),
     page: int = Query(1, ge=1),
     per_page: int = Query(50, ge=1, le=200),
 ):
@@ -69,7 +69,8 @@ async def get_apis(
     if search:
         s = search.lower()
         apis = [
-            a for a in apis
+            a
+            for a in apis
             if s in a["name"].lower()
             or s in a["description"].lower()
             or s in a["category"].lower()
@@ -156,7 +157,11 @@ async def get_stats():
         auth_types[auth_simple] = auth_types.get(auth_simple, 0) + 1
 
         # Price
-        if "free" in a["price"].lower() and "paid" not in a["price"].lower() and "+" not in a["price"]:
+        if (
+            "free" in a["price"].lower()
+            and "paid" not in a["price"].lower()
+            and "+" not in a["price"]
+        ):
             price_tiers["free"] += 1
         elif "free" in a["price"].lower():
             price_tiers["freemium"] += 1
@@ -179,7 +184,8 @@ async def get_stats():
     }
 
 
-@app.get("/api/ap/{api_id}")
+@app.get("/api/ap/{api_id}", include_in_schema=False)
+@app.get("/api/apis/{api_id}")
 async def get_api_detail(api_id: str):
     """Get details for a specific API."""
     apis = load_catalog()
@@ -213,7 +219,9 @@ async def compare_apis(ids: str = Query(..., description="Comma-separated API ID
     found = [a for a in apis if a["id"] in id_list]
 
     if not found:
-        return JSONResponse(status_code=404, content={"error": "No matching APIs found"})
+        return JSONResponse(
+            status_code=404, content={"error": "No matching APIs found"}
+        )
 
     return {
         "apis": found,
@@ -221,7 +229,9 @@ async def compare_apis(ids: str = Query(..., description="Comma-separated API ID
             "free_count": sum(1 for a in found if "free" in a["price"].lower()),
             "no_auth_count": sum(1 for a in found if a["auth"] == "None"),
             "cors_count": sum(1 for a in found if a["cors"]),
-            "avg_popularity": round(sum(a["popularity"] for a in found) / len(found), 1),
+            "avg_popularity": round(
+                sum(a["popularity"] for a in found) / len(found), 1
+            ),
         },
     }
 
@@ -238,11 +248,13 @@ async def get_suggestions(q: str = Query("", description="Partial query")):
 
     for a in apis:
         if q_lower in a["name"].lower() or any(q_lower in t.lower() for t in a["tags"]):
-            suggestions.append({
-                "id": a["id"],
-                "name": a["name"],
-                "category": a["category"],
-            })
+            suggestions.append(
+                {
+                    "id": a["id"],
+                    "name": a["name"],
+                    "category": a["category"],
+                }
+            )
 
         if len(suggestions) >= 10:
             break
@@ -262,4 +274,5 @@ async def health():
 
 if __name__ == "__main__":
     import uvicorn
+
     uvicorn.run(app, host="0.0.0.0", port=8000)

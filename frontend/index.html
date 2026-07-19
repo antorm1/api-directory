@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>API Hub — Discover Public APIs</title>
+    <title>API Hub - Discover Public APIs</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
@@ -337,9 +337,9 @@
                 <input type="text" id="searchInput" placeholder="Search APIs, tags, categories...">
             </div>
             <div class="header-stats" id="headerStats">
-                <span><strong id="statTotal">—</strong> APIs</span>
-                <span><strong id="statCats">—</strong> categories</span>
-                <span><strong id="statFree">—</strong> free</span>
+                <span><strong id="statTotal">-</strong> APIs</span>
+                <span><strong id="statCats">-</strong> categories</span>
+                <span><strong id="statFree">-</strong> free</span>
             </div>
         </div>
     </header>
@@ -350,10 +350,10 @@
     </section>
 
     <div class="stats-bar" id="statsBar">
-        <div class="stat-card"><div class="num" id="sTotal">—</div><div class="label">Total APIs</div></div>
-        <div class="stat-card"><div class="num" id="sFree">—</div><div class="label">Free</div></div>
-        <div class="stat-card"><div class="num" id="sCors">—</div><div class="label">CORS Enabled</div></div>
-        <div class="stat-card"><div class="num" id="sNoAuth">—</div><div class="label">No Auth Needed</div></div>
+        <div class="stat-card"><div class="num" id="sTotal">-</div><div class="label">Total APIs</div></div>
+        <div class="stat-card"><div class="num" id="sFree">-</div><div class="label">Free</div></div>
+        <div class="stat-card"><div class="num" id="sCors">-</div><div class="label">CORS Enabled</div></div>
+        <div class="stat-card"><div class="num" id="sNoAuth">-</div><div class="label">No Auth Needed</div></div>
     </div>
 
     <main class="main">
@@ -524,7 +524,11 @@
                     if (currentCategory) apis = apis.filter(a => a.category === currentCategory);
                     if (currentSearch) {
                         const s = currentSearch.toLowerCase();
-                        apis = apis.filter(a => s in a.name.toLowerCase() || s in a.description.toLowerCase() || a.tags.some(t => s in t.toLowerCase()));
+                        apis = apis.filter(a =>
+                            a.name.toLowerCase().includes(s)
+                            || a.description.toLowerCase().includes(s)
+                            || a.tags.some(t => t.toLowerCase().includes(s))
+                        );
                     }
                     if (currentFilter === "free") apis = apis.filter(a => a.price.toLowerCase() === "free");
                     if (currentFilter === "noauth") apis = apis.filter(a => a.auth === "None");
@@ -620,7 +624,10 @@
             document.getElementById("modalTitle").textContent = api.name;
             document.getElementById("modalCat").textContent = api.category;
             document.getElementById("modalPop").innerHTML = starsHTML(api.popularity);
-            document.getElementById("modalDesc").textContent = api.description;
+            const independenceNotice = api.id === "xquik-api"
+                ? " Xquik is an independent third-party service. Not affiliated with X Corp."
+                : "";
+            document.getElementById("modalDesc").textContent = api.description + independenceNotice;
             document.getElementById("modalDocs").href = api.docs_url;
 
             document.getElementById("modalGrid").innerHTML = `
